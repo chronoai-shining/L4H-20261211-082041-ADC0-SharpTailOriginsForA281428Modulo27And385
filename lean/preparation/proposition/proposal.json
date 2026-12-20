@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $D_b$ be the derivation of $\\mathbb Z[s,c]$ with $D_bs=c^b$, $D_bc=sc^{b-1}$, and $E(f)=f(0,1)$. Put $A_b(n,e)=E(D_b^{2n}c^e)$; this equals $(2n)![x^{2n}]C_b(x)^e$ for the flow $S'=C^b$, $C'=SC^{b-1}$, $S(0)=0$, $C(0)=1$. Let $u(n)=A_5(n,1)$ (OEIS A281428). Then: (i) $u(n+18)\\equiv u(n)\\pmod{27}$ for all $n\\ge2$, but not for all $n\\ge1$ (so origin 2 is exact); (ii) for no $0<P<18$ is there an $N$ with $u(n+P)\\equiv u(n)\\pmod{27}$ for all $n\\ge N$, so 18 is the least eventual period; (iii) $385\\mid u(n)$ for all $n\\ge6$, and $u(5)\\equiv105\\pmod{385}$; (iv) for $(m,t)=(5,3),(7,4),(11,6)$: $m\\mid u(n)$ for all $n\\ge t$ and $m\\nmid u(t-1)$, i.e. the zero tails modulo $5,7,11$ start exactly at $3,4,6$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- Source §1: R = ℤ[s,c]/(c^2 - s^2 - 1), D_b s = c^b, D_b c = s c^(b-1).\n-- We work on ℤ[s,c] with s = X 0, c = X 1; D_b preserves the ideal (c^2-s^2-1)\n-- and E(f) = f(0,1) vanishes on it, so E(D_b^k f) is the same as in R.\nnoncomputable def balaD (b : ℕ) (f : MvPolynomial (Fin 2) ℤ) : MvPolynomial (Fin 2) ℤ :=\n  MvPolynomial.X 1 ^ b * MvPolynomial.pderiv 0 f +\n    MvPolynomial.X 0 * MvPolynomial.X 1 ^ (b - 1) * MvPolynomial.pderiv 1 f\n\n-- Source eq. (coeff): A_b(n,e) = E(D_b^{2n} c^e).\nnoncomputable def balaA (b n e : ℕ) : ℤ :=\n  MvPolynomial.eval ![0, 1] ((balaD b)^[2 * n] (MvPolynomial.X 1 ^ e))\n\n-- Theorem 1 (thm:sharp), with u(n) = A_5(n,1) (A281428).\ndef wishpool_target_prop : Prop :=\n  let u : ℕ → ℤ := fun n => balaA 5 n 1\n  -- period 18 modulo 27 from index 2\n  (∀ n : ℕ, 2 ≤ n → u (n + 18) ≡ u n [ZMOD 27]) ∧\n  -- exact origin 2: the period does not hold from index 1\n  ¬ (∀ n : ℕ, 1 ≤ n → u (n + 18) ≡ u n [ZMOD 27]) ∧\n  -- least eventual period: no smaller positive eventual period\n  (∀ P : ℕ, 0 < P → P < 18 → ¬ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → u (n + P) ≡ u n [ZMOD 27]) ∧\n  -- divisibility by 385 from 6, and u(5) ≡ 105 (mod 385)\n  (∀ n : ℕ, 6 ≤ n → u n ≡ 0 [ZMOD 385]) ∧ u 5 ≡ 105 [ZMOD 385] ∧\n  -- exact zero-tail origins modulo 5, 7, 11 are 3, 4, 6\n  ((∀ n : ℕ, 3 ≤ n → u n ≡ 0 [ZMOD 5]) ∧ ¬ u 2 ≡ 0 [ZMOD 5]) ∧\n  ((∀ n : ℕ, 4 ≤ n → u n ≡ 0 [ZMOD 7]) ∧ ¬ u 3 ≡ 0 [ZMOD 7]) ∧\n  ((∀ n : ℕ, 6 ≤ n → u n ≡ 0 [ZMOD 11]) ∧ ¬ u 5 ≡ 0 [ZMOD 11])\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-7d750f303133d12dd43cb13ecd102a8082325f3b",
+  "reading": {
+    "en": {
+      "contribution": "The coefficients are written as iterates of an integer derivation and reduced modulo the modulus to a linear operator on a module whose rank is half the modulus, rounded up. Finitely many computed residues are then propagated to all indices by the Cayley–Hamilton lemma (c2). The Chinese remainder theorem combines the moduli 5, 7, 11 into 385, and finite computations give the minimality witnesses and exact origins.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang. The examples are Bala's (OEIS A281428, March 3, 2026); the all-modulus statements behind them are Su (2026), Theorem 4.1.",
+      "motivation": "Peter Bala conjectured eventual periodicity and eventual divisibility for these sequences in OEIS A281428 (March 3, 2026). The natural question is the exact index from which the behaviour starts; this sharpens Su's sufficient origin 3 modulo 27.",
+      "statement": "Let $D_b$ be the derivation of $\\mathbb Z[s,c]$ with $D_bs=c^b$, $D_bc=sc^{b-1}$, and $E(f)=f(0,1)$. Put $A_b(n,e)=E(D_b^{2n}c^e)$; this equals $(2n)![x^{2n}]C_b(x)^e$ for the flow $S'=C^b$, $C'=SC^{b-1}$, $S(0)=0$, $C(0)=1$. Let $u(n)=A_5(n,1)$ (OEIS A281428). Then: (i) $u(n+18)\\equiv u(n)\\pmod{27}$ for all $n\\ge2$, but not for all $n\\ge1$ (so origin 2 is exact); (ii) for no $0<P<18$ is there an $N$ with $u(n+P)\\equiv u(n)\\pmod{27}$ for all $n\\ge N$, so 18 is the least eventual period; (iii) $385\\mid u(n)$ for all $n\\ge6$, and $u(5)\\equiv105\\pmod{385}$; (iv) for $(m,t)=(5,3),(7,4),(11,6)$: $m\\mid u(n)$ for all $n\\ge t$ and $m\\nmid u(t-1)$, i.e. the zero tails modulo $5,7,11$ start exactly at $3,4,6$.",
+      "title": "Sharp tail origins for A281428 modulo 27 and 385"
+    },
+    "zh": {
+      "contribution": "把系数写成整数导子的迭代,模该模数后化为秩等于模数之半(向上取整)的模上的线性算子;再用 Cayley–Hamilton 引理(c2)把有限多个计算所得的剩余推广到所有指标。中国剩余定理把模 5、7、11 合并为模 385,有限计算给出最小性的见证与精确起点。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这些例子来自 Bala(OEIS A281428,2026 年 3 月 3 日);其背后的一般模数结论为 Su (2026) 的定理 4.1。",
+      "motivation": "Peter Bala 在 OEIS A281428(2026 年 3 月 3 日)中猜想这些序列最终周期且最终可整除。自然的问题是这些性质究竟从哪一项开始;这改进了 Su 给出的模 27 的充分起点 3。",
+      "statement": "设 $D_b$ 为 $\\mathbb Z[s,c]$ 上满足 $D_bs=c^b$、$D_bc=sc^{b-1}$ 的导子,$E(f)=f(0,1)$。令 $A_b(n,e)=E(D_b^{2n}c^e)$;它等于流 $S'=C^b$、$C'=SC^{b-1}$、$S(0)=0$、$C(0)=1$ 的解中的 $(2n)![x^{2n}]C_b(x)^e$。令 $u(n)=A_5(n,1)$(OEIS A281428)。则:(i) 对所有 $n\\ge2$ 有 $u(n+18)\\equiv u(n)\\pmod{27}$,但并非对所有 $n\\ge1$ 成立(故起点 2 是精确的);(ii) 对任何 $0<P<18$,都不存在 $N$ 使 $u(n+P)\\equiv u(n)\\pmod{27}$ 对所有 $n\\ge N$ 成立,即 18 是最小的最终周期;(iii) 对所有 $n\\ge6$ 有 $385\\mid u(n)$,且 $u(5)\\equiv105\\pmod{385}$;(iv) 对 $(m,t)=(5,3),(7,4),(11,6)$:当 $n\\ge t$ 时 $m\\mid u(n)$,且 $m\\nmid u(t-1)$,即模 $5,7,11$ 的零尾恰好分别从 $3,4,6$ 开始。",
+      "title": "A281428 模 27 与模 385 的精确尾部起点"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-082041-ADC0-SharpTailOriginsForA281428Modulo27And385",
+  "review_scope": {
+    "boundary_cases": "Origins are inclusive ($n\\ge2$, $n\\ge6$, etc.). Exactness of origin 2 is the failure at index 1 ($u(1)=1\\ne10=u(19)$ mod 27). Sharpness at 6 modulo 385 is $u(5)\\equiv105\\not\\equiv0$.",
+    "correspondence": {
+      "conclusion": "$u$ has least eventual period 18 modulo 27, valid from index 2 and not from index 1; $u(n)\\equiv0\\pmod{385}$ for $n\\ge6$ and $u(5)\\equiv105\\pmod{385}$; the zero tails modulo 5, 7, 11 start exactly at 3, 4, 6.",
+      "correspondence": "`balaD b f = X1^b * pderiv 0 f + X0 * X1^(b-1) * pderiv 1 f` is exactly the derivation with D_b s = c^b, D_b c = s c^{b-1}; since D_b(c^2-s^2-1) = 2c·sc^{b-1} - 2s·c^b = 0 it preserves the ideal, and evaluation at ![0,1] kills it, so `balaA b n e = eval ![0,1] (D^[2n] (X1^e))` is the source's eq. (coeff) A_b(n,e)=E(D_b^{2n}c^e), with u = balaA 5 · 1 as in 'Put u(n)=A_5(n,1)'. The conjuncts encode Theorem 1 exactly: the period 18 mod 27 from n≥2, its failure from n≥1 (exact origin 2, matching 'u(1)=1≠10=u(19)'), absence of any eventual period 0<P<18 (least eventual period), u(n)≡0 mod 385 for n≥6 and u(5)≡105, and zero tails mod 5,7,11 from 3,4,6 together with u(2),u(3),u(5) nonzero (matching the table values 2,4,6). No hypotheses, inclusive origins as in the source, and the role main_result is appropriate.",
+      "definitions": "Let $D_b$ be the derivation of $\\mathbb Z[s,c]$ with $D_bs=c^b$, $D_bc=sc^{b-1}$ (well defined on $R=\\mathbb Z[s,c]/(c^2-s^2-1)$ since it kills $c^2-s^2-1$), and $E(f)=f(0,1)$. Then $A_b(n,e)=E(D_b^{2n}c^e)$, which the source shows equals $(2n)![x^{2n}]C_b(x)^e$ for the flow $S_b'=C_b^b$, $C_b'=S_bC_b^{b-1}$, $S_b(0)=0$, $C_b(0)=1$. Put $u(n)=A_5(n,1)$ (A281428). A least eventual (tail) period is the least positive period of the eventually periodic residue sequence; the exact origin is the earliest starting index from which the period holds. An exact zero-tail origin modulo $m$ is the least $t$ with $u(n)\\equiv0$ for all $n\\ge t$.",
+      "hypotheses": "None beyond the definition of $u$.",
+      "reviewer": "site-review-O_UJU0l7Q7lM4LeLrKH7oGK26LeBcJUafP8LAdxJ6IU",
+      "scope": "Original curated target direct-430fa1824b5c4b1b11783e2c / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Let $D_b$ be the derivation of $\\mathbb Z[s,c]$ with $D_bs=c^b$, $D_bc=sc^{b-1}$, and $E(f)=f(0,1)$. Put $A_b(n,e)=E(D_b^{2n}c^e)$; this equals $(2n)![x^{2n}]C_b(x)^e$ for the flow $S'=C^b$, $C'=SC^{b-1}$, $S(0)=0$, $C(0)=1$. Let $u(n)=A_5(n,1)$ (OEIS A281428). Then: (i) $u(n+18)\\equiv u(n)\\pmod{27}$ for all $n\\ge2$, but not for all $n\\ge1$ (so origin 2 is exact); (ii) for no $0<P<18$ is there an $N$ with $u(n+P)\\equiv u(n)\\pmod{27}$ for all $n\\ge N$, so 18 is the least eventual period; (iii) $385\\mid u(n)$ for all $n\\ge6$, and $u(5)\\equiv105\\pmod{385}$; (iv) for $(m,t)=(5,3),(7,4),(11,6)$: $m\\mid u(n)$ for all $n\\ge t$ and $m\\nmid u(t-1)$, i.e. the zero tails modulo $5,7,11$ start exactly at $3,4,6$."
+    },
+    "dependencies": "Operator formula (operator) giving $A_b(n,e)=[z^0]B_{b,\\eta}^nf_0$; reduction to an endomorphism of $(\\mathbb Z/m)[z]/(z^h)$, $h=\\lceil m/2\\rceil$; Proposition 2 (Cayley--Hamilton propagation, candidate c2); finite computations; Chinese remainder theorem; periods of a periodic word share a gcd property.",
+    "domains": "$n\\in\\mathbb N$; $u(n)\\in\\mathbb Z$; moduli are the integers 27, 385, 5, 7, 11; candidate periods $P\\in\\mathbb N$.",
+    "nonvacuity": "No hypotheses; every conjunct is a concrete assertion about the explicit integer sequence $u$ (residues modulo 385 at indices 0..6 are $(1,1,17,95,315,105,0)$ per the source).",
+    "preparer": "site-publication-7d750f303133d12dd43cb13ecd102a8082325f3b",
+    "reviewer": "site-review-O_UJU0l7Q7lM4LeLrKH7oGK26LeBcJUafP8LAdxJ6IU",
+    "source_sha256": "65016f668c05dcf55d26f3cab38931b073ee8ab6e2502835b77d4e71d84008c4",
+    "target_digest": "ad339cf13d0a91452f4e7b625319f95a25e7ee6da5ccec40241e8d2b71313bd4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "Manuscript lines 71, 77, 78, 80, 82",
+    "path": "README.md",
+    "prior_credit": "Proved by Haobo Ma and Wenlin Zhang. The examples are Bala's (OEIS A281428, March 3, 2026); the all-modulus statements behind them are Su (2026), Theorem 4.1.",
+    "revision": "7d750f303133d12dd43cb13ecd102a8082325f3b",
+    "sha256": "65016f668c05dcf55d26f3cab38931b073ee8ab6e2502835b77d4e71d84008c4"
+  },
+  "source_digest": "65016f668c05dcf55d26f3cab38931b073ee8ab6e2502835b77d4e71d84008c4",
+  "sources": {
+    "README.md": {
+      "sha256": "65016f668c05dcf55d26f3cab38931b073ee8ab6e2502835b77d4e71d84008c4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- Source §1: R = ℤ[s,c]/(c^2 - s^2 - 1), D_b s = c^b, D_b c = s c^(b-1).\n-- We work on ℤ[s,c] with s = X 0, c = X 1; D_b preserves the ideal (c^2-s^2-1)\n-- and E(f) = f(0,1) vanishes on it, so E(D_b^k f) is the same as in R.\nnoncomputable def balaD (b : ℕ) (f : MvPolynomial (Fin 2) ℤ) : MvPolynomial (Fin 2) ℤ :=\n  MvPolynomial.X 1 ^ b * MvPolynomial.pderiv 0 f +\n    MvPolynomial.X 0 * MvPolynomial.X 1 ^ (b - 1) * MvPolynomial.pderiv 1 f\n\n-- Source eq. (coeff): A_b(n,e) = E(D_b^{2n} c^e).\nnoncomputable def balaA (b n e : ℕ) : ℤ :=\n  MvPolynomial.eval ![0, 1] ((balaD b)^[2 * n] (MvPolynomial.X 1 ^ e))\n\n-- Theorem 1 (thm:sharp), with u(n) = A_5(n,1) (A281428).\ndef wishpool_target_prop : Prop :=\n  let u : ℕ → ℤ := fun n => balaA 5 n 1\n  -- period 18 modulo 27 from index 2\n  (∀ n : ℕ, 2 ≤ n → u (n + 18) ≡ u n [ZMOD 27]) ∧\n  -- exact origin 2: the period does not hold from index 1\n  ¬ (∀ n : ℕ, 1 ≤ n → u (n + 18) ≡ u n [ZMOD 27]) ∧\n  -- least eventual period: no smaller positive eventual period\n  (∀ P : ℕ, 0 < P → P < 18 → ¬ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → u (n + P) ≡ u n [ZMOD 27]) ∧\n  -- divisibility by 385 from 6, and u(5) ≡ 105 (mod 385)\n  (∀ n : ℕ, 6 ≤ n → u n ≡ 0 [ZMOD 385]) ∧ u 5 ≡ 105 [ZMOD 385] ∧\n  -- exact zero-tail origins modulo 5, 7, 11 are 3, 4, 6\n  ((∀ n : ℕ, 3 ≤ n → u n ≡ 0 [ZMOD 5]) ∧ ¬ u 2 ≡ 0 [ZMOD 5]) ∧\n  ((∀ n : ℕ, 4 ≤ n → u n ≡ 0 [ZMOD 7]) ∧ ¬ u 3 ≡ 0 [ZMOD 7]) ∧\n  ((∀ n : ℕ, 6 ≤ n → u n ≡ 0 [ZMOD 11]) ∧ ¬ u 5 ≡ 0 [ZMOD 11])\n",
+    "state": "preparing",
+    "target_digest": "ad339cf13d0a91452f4e7b625319f95a25e7ee6da5ccec40241e8d2b71313bd4"
+  },
+  "target_id": "proposition"
+}
